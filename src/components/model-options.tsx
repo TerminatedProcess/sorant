@@ -96,7 +96,7 @@ export function ModelOptions({
       // below describe the LoRA that would actually run.
       const options = patch.choices?.options;
       const chosen = options?.length
-        ? (options.find((option) => option.id === lora[patch.id]) ?? options[0])
+        ? options.find((option) => option.id === lora[patch.id])
         : undefined;
       return {
         key: patch.id,
@@ -221,7 +221,7 @@ export function ModelOptions({
 
               {/* First of the three, because it decides what the other two are
                   even about: both belong to the LoRA, not to the switch. */}
-              {row.choices && row.chosen && row.onChoose ? (
+              {row.choices && row.onChoose ? (
                 <div className="mt-3">
                   <label
                     htmlFor={`model-${row.key}-choice`}
@@ -231,9 +231,9 @@ export function ModelOptions({
                   </label>
                   <div className="mt-2">
                     <SearchPicker
-                      key={row.chosen.id}
+                      key={row.chosen?.id ?? ""}
                       id={`model-${row.key}-choice`}
-                      value={row.chosen.id}
+                      value={row.chosen?.id ?? ""}
                       onChange={row.onChoose}
                       options={row.choices.options.map((option) => ({
                         value: option.id,
@@ -246,7 +246,8 @@ export function ModelOptions({
                     id={`model-${row.key}-choice-help`}
                     className="mt-2 text-[12px] leading-relaxed text-fg-muted"
                   >
-                    {row.chosen.help}
+                    {row.chosen?.help ??
+                      "No LoRA picked — the switch does nothing until you pick one."}
                   </p>
                 </div>
               ) : null}

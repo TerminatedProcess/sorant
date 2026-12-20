@@ -181,8 +181,8 @@ function offeredChoices(workflows: WorkflowSummary[]) {
 }
 
 /**
- * The stored LoRA for each switch that offers a list, falling back to the first
- * offered and dropping an id the list no longer has — a renamed or removed
+ * The stored LoRA for each switch that offers a list — the last one picked —
+ * falling back to none, and dropping an id the list no longer has — a renamed or removed
  * entry would otherwise be sent on the next run.
  */
 export function hydrateLora(
@@ -197,7 +197,7 @@ export function hydrateLora(
       const saved = stored[patch.id];
       chosen[patch.id] = options.some((option) => option.id === saved)
         ? saved
-        : options[0].id;
+        : "";
     }
   }
   return chosen;

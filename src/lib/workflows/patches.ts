@@ -392,6 +392,25 @@ export function patchChoice(
 }
 
 /**
+ * The entry a run named, with no fallback: undefined where the id is absent or
+ * names nothing offered. A run uses this — a switch left on with no LoRA picked
+ * is skipped rather than quietly loading the first one in the list.
+ */
+export function requestedChoice(
+  patch: PatchDef,
+  chosen: string | undefined,
+): PatchChoice | undefined {
+  if (!chosen) return undefined;
+  const listed = patch.choices?.options.find((option) => option.id === chosen);
+  if (listed) return listed;
+  const live = patch.choices?.live;
+  if (live && chosen.startsWith(LIVE_CHOICE_PREFIX)) {
+    return liveChoice(live, chosen.slice(LIVE_CHOICE_PREFIX.length));
+  }
+  return undefined;
+}
+
+/**
  * Whether this switch is refused at these values — asked by the form, so the
  * row can show as off rather than lying about a node the run will not have.
  *

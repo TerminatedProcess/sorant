@@ -32,7 +32,7 @@ import {
   enabledPatches,
   patchBaseFor,
   patchBaseProblems,
-  patchChoice,
+  requestedChoice,
   type AppliedPatch,
 } from "@/lib/workflows/patches";
 import type { SpliceId } from "@/lib/workflows/model-chain";
@@ -392,9 +392,13 @@ export function applyParams(
   // is left set and left out — see `suppresses`, and `patches` in the result,
   // which is what the run is recorded as having used.
   const refused = suppressedPatches(workflow.stepSampler, resolved);
+  // A switch that picks a LoRA and has none picked is left out, like a
+  // refused one: nothing is the default.
   const patches = enabledPatches(
     workflow.patches,
     (mode.patches ?? []).filter((id) => !refused.includes(id as SpliceId)),
+  ).filter(
+    (patch) => !patch.choices || requestedChoice(patch, mode.lora?.[patch.id]),
   );
   // Keyed by the entry's id rather than the switch's, because the strength and
   // the checkpoint belong to the LoRA: switching to another one should find its
@@ -413,7 +417,7 @@ export function applyParams(
     // Keying them off the *requested* id instead would drop every one of them
     // whenever the id was absent or stale — which is the common case, since a
     // request need not name a LoRA at all to get the default one.
-    const chosen = patchChoice(patch, mode.lora?.[patch.id])?.id;
+    const chosen = requestedChoice(patch, mode.lora?.[patch.id])?.id;
     loras[patch.id] = applyPatch(graph, patch, {
       choice: chosen,
       strength: chosen ? mode.strengths?.[chosen] : undefined,
