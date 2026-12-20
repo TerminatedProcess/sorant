@@ -3,8 +3,8 @@
  * Do not edit: run the script. The curation, and why it is these, is in
  * ../rewrite-catalog.ts.
  *
- * Synced 2026-11-09: 498 models in the catalog,
- * 15 families declared, 28 offered.
+ * Synced 2026-12-20: 549 models in the catalog,
+ * 15 families declared, 27 offered.
  */
 import type { OfferedModel } from "../rewrite-catalog";
 
@@ -31,32 +31,25 @@ export const REWRITE_MODELS: OfferedModel[] = [
     pricePerMillion: 10,
   },
   {
-    id: "moonshotai/kimi-k2",
-    label: "Kimi K2 Instruct — $2.30/M",
-    vision: false,
-    free: false,
-    pricePerMillion: 2.3,
-  },
-  {
-    id: "minimax/minimax-m3.1-flash",
-    label: "MiniMax-M3.1-Flash — $0.60/M",
+    id: "minimax/minimax-m4",
+    label: "MiniMax M4 — $3.10/M",
     vision: true,
     free: false,
-    pricePerMillion: 0.6,
+    pricePerMillion: 3.1,
   },
   {
-    id: "minimax/minimax-m2.7",
-    label: "MiniMax M2.7 — $1.20/M",
+    id: "minimax/minimax-m2.5",
+    label: "MiniMax M2.5 — $1.20/M",
     vision: false,
     free: false,
     pricePerMillion: 1.2,
   },
   {
-    id: "zai/glm-5.3-flashx-legal",
-    label: "GLM 5.3 FlashX Legal — $1.25/M",
+    id: "zai/glm-5.4",
+    label: "GLM 5.4 — $4.40/M",
     vision: true,
     free: false,
-    pricePerMillion: 1.25,
+    pricePerMillion: 4.4,
   },
   {
     id: "zai/glm-5.3",
@@ -66,11 +59,11 @@ export const REWRITE_MODELS: OfferedModel[] = [
     pricePerMillion: 4.4,
   },
   {
-    id: "alibaba/qwen3.8-max-prime",
-    label: "Qwen 3.8 Max Prime — $12/M",
+    id: "alibaba/qwen4-35b-a3b",
+    label: "Qwen 4 35B A3B — $0.36/M",
     vision: true,
     free: false,
-    pricePerMillion: 12,
+    pricePerMillion: 0.36,
   },
   {
     id: "alibaba/qwen3.7-max",
@@ -81,10 +74,10 @@ export const REWRITE_MODELS: OfferedModel[] = [
   },
   {
     id: "deepseek/deepseek-v4.1-flash-1017-ultrafast",
-    label: "DeepSeek V4.1 Flash 1017 Ultrafast — $9.60/M",
+    label: "DeepSeek V4.1 Flash 1017 Ultrafast — $4.80/M",
     vision: true,
     free: false,
-    pricePerMillion: 9.6,
+    pricePerMillion: 4.8,
   },
   {
     id: "deepseek/deepseek-v4-flash",
@@ -94,11 +87,11 @@ export const REWRITE_MODELS: OfferedModel[] = [
     pricePerMillion: 0.26,
   },
   {
-    id: "mistral/mistral-large-4",
-    label: "Mistral Large 4 — $2.10/M",
+    id: "mistral/mistral-5-flash",
+    label: "Mistral 5 Flash — $0.60/M",
     vision: true,
     free: false,
-    pricePerMillion: 2.1,
+    pricePerMillion: 0.6,
   },
   {
     id: "mistral/mistral-nemo",
@@ -150,11 +143,11 @@ export const REWRITE_MODELS: OfferedModel[] = [
     pricePerMillion: 0.28,
   },
   {
-    id: "tencent/hy4",
-    label: "Tencent Hy4 — $1.25/M",
+    id: "tencent/hy4-flash",
+    label: "Hy4 Flash — $0.28/M",
     vision: true,
     free: false,
-    pricePerMillion: 1.2505,
+    pricePerMillion: 0.281,
   },
   {
     id: "tencent/hy3",
@@ -178,11 +171,11 @@ export const REWRITE_MODELS: OfferedModel[] = [
     pricePerMillion: 0.72,
   },
   {
-    id: "openai/gpt-6.1-terra",
-    label: "GPT-6.1 Terra — $5/M",
+    id: "openai/gpt-6.3-astra",
+    label: "GPT-6.3 Astra — $40/M",
     vision: true,
     free: false,
-    pricePerMillion: 5,
+    pricePerMillion: 40,
   },
   {
     id: "openai/gpt-oss-120b",
@@ -192,11 +185,11 @@ export const REWRITE_MODELS: OfferedModel[] = [
     pricePerMillion: 0.5,
   },
   {
-    id: "google/gemini-omni-1.2-flash",
-    label: "Gemini Omni 1.2 Flash — $9/M",
+    id: "google/gemini-helium",
+    label: "Gemini Helium — $7.50/M",
     vision: true,
     free: false,
-    pricePerMillion: 9,
+    pricePerMillion: 7.5,
   },
   {
     id: "anthropic/claude-sonnet-5.5",
