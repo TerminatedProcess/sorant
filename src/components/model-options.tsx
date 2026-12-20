@@ -379,11 +379,13 @@ function SearchPicker({
         type="text"
         list={`${id}-list`}
         value={text}
-        placeholder="Type to search LoRAs"
+        placeholder={current || "Type to search LoRAs"}
         autoComplete="off"
         spellCheck={false}
         aria-describedby={describedBy}
-        onFocus={(event) => event.currentTarget.select()}
+        // Emptied on focus: the browser filters the list by the box's text, so
+        // leaving the current name in it would show that one entry and no other.
+        onFocus={() => setText("")}
         onChange={(event) => pick(event.target.value)}
         onBlur={() => {
           if (!options.some((option) => option.label === text)) setText(current);
