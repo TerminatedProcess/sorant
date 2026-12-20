@@ -1,5 +1,6 @@
 APP
   install           Install app dependencies
+  update            Pull the latest release, install deps, check ComfyUI nodes
   run               Start ComfyUI if needed, then the app at localhost:3000
   stop              Stop the app and ComfyUI
 

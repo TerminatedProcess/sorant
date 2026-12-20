@@ -14,6 +14,16 @@ function install
     pnpm install
 end
 
+# Pull the latest release (fork: gitupdate syncs main from upstream, rebases mryan),
+# refresh deps, then ask ComfyUI whether it has what the new version needs.
+# The dev server runs in the foreground, so it is restarted by hand (stop; run).
+function update
+    gitupdate; or return 1
+    pnpm install; or return 1
+    pnpm check:nodes
+    echo "Updated to "(string match -rg '"version": "([^"]+)"' < package.json)". Restart the app: stop; run"
+end
+
 # Start ComfyUI (systemd user unit) if it isn't up, then the app in the foreground.
 function run
     if not systemctl --user is-active --quiet comfyui
