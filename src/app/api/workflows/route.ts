@@ -1,5 +1,5 @@
 import { unauthorized } from "@/lib/auth";
-import { resolveDynamicOptions } from "@/lib/dynamic-options";
+import { resolveDynamicOptions, resolveLivePatches } from "@/lib/dynamic-options";
 import { errorResponse } from "@/lib/errors";
 import { validateWorkflow } from "@/lib/params";
 import { WORKFLOWS } from "@/lib/workflows";
@@ -30,6 +30,7 @@ export async function GET(request: Request) {
         toSummary({
           ...workflow,
           params: await resolveDynamicOptions(workflow),
+          patches: await resolveLivePatches(workflow),
         }),
       ),
     );

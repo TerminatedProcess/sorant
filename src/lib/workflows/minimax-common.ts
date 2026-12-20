@@ -1,6 +1,6 @@
 import type { DirectorBypass } from "./director";
 import type { SpliceId } from "./model-chain";
-import type { PatchChoice, PatchDef } from "./patches";
+import type { PatchBase, PatchChoice, PatchDef } from "./patches";
 import type { StepSampler } from "./step-sampler";
 import type { TurboSpec } from "./turbo";
 import { isSet } from "./types";
@@ -616,6 +616,61 @@ const H3_FL2VA_LORA_BASES = [
 const H3_REF2VA_LORA_BASES = ["minimax_h3_ref2va_bf16"];
 
 /**
+ * Where an H3 LoRA runs, per backbone — shared by the curated entries and the
+ * live ones, since what decides it is the checkpoint rather than the LoRA.
+ */
+const H3_LORA_BASES: PatchBase[] = [
+  {
+    forModel: ["minimax_h3_fl2va"],
+    value: "minimax_h3_fl2va_bf16.safetensors",
+    /**
+     * The other base on the model card's ✅ list, offered as a switch
+     * because which of the two to run is a question about the machine
+     * rather than about the shot: bf16 is the better one and the one to use
+     * if it fits, and the scaled fp8 checkpoint is much smaller and much
+     * easier on VRAM. On a card that cannot hold bf16 — or that simply has
+     * not downloaded it, which is a large file — the choice is this or
+     * nothing.
+     *
+     * Both are non-rotated, which is the only property that actually
+     * decides whether the LoRA may be applied at all. That is what makes
+     * this a switch rather than a trap: neither side can produce the
+     * melting-limbs failure, so it is a straight quality-for-memory trade.
+     */
+    alternate: {
+      value: "minimax_h3_fl2va_pruned_fp8_scaled.safetensors",
+      label: "Lighter base",
+      help: "Runs the LoRA on the scaled fp8 checkpoint instead of bf16. Smaller and much easier on VRAM, at some quality cost — the one to use if bf16 will not fit or is not downloaded.",
+    },
+    allowed: H3_FL2VA_LORA_BASES,
+  },
+  {
+    /**
+     * The reference backbone, which Reference to Video and Remix run.
+     *
+     * **Not on the model card.** It lists `fl2va` bases only and says the
+     * LoRA is designed for text-to-video and image-to-video, so this pairing
+     * is ours rather than the author's. What is checked is that it applies
+     * at all: on `minimax_h3_ref2va_bf16` all 104 of the LoRA's modules
+     * attach with no unmatched keys — the same number the card reports for
+     * `fl2va` — and a same-seed pair with and without it differs. So the
+     * mechanism is sound; whether the *look* is worth having on a graph
+     * whose job is holding a likeness is a judgement to make from takes.
+     *
+     * No alternate yet: see H3_REF2VA_LORA_BASES. That makes this switch
+     * the one thing left on the reference graphs that loads the 66 GB bf16
+     * checkpoint — opt-in, because on a 24 GB card it streams from system
+     * RAM every step, which is fine with RAM to spare and very slow
+     * without. Everything else on those
+     * graphs runs on the quantised pair; see minimax-h3-ref.ts.
+     */
+    forModel: ["minimax_h3_ref2va"],
+    value: "minimax_h3_ref2va_bf16.safetensors",
+    allowed: H3_REF2VA_LORA_BASES,
+  },
+];
+
+/**
  * The LoRAs the content switch offers, in the order they are shown. The first
  * is what a fresh install selects.
  *
@@ -641,56 +696,7 @@ const H3_CONTENT_LORAS: PatchChoice[] = [
      * list rather than a single base, and which one applies is decided by what
      * the graph already loads. See `PatchBase.forModel`.
      */
-    bases: [
-      {
-        forModel: ["minimax_h3_fl2va"],
-        value: "minimax_h3_fl2va_bf16.safetensors",
-        /**
-         * The other base on the model card's ✅ list, offered as a switch
-         * because which of the two to run is a question about the machine
-         * rather than about the shot: bf16 is the better one and the one to use
-         * if it fits, and the scaled fp8 checkpoint is much smaller and much
-         * easier on VRAM. On a card that cannot hold bf16 — or that simply has
-         * not downloaded it, which is a large file — the choice is this or
-         * nothing.
-         *
-         * Both are non-rotated, which is the only property that actually
-         * decides whether the LoRA may be applied at all. That is what makes
-         * this a switch rather than a trap: neither side can produce the
-         * melting-limbs failure, so it is a straight quality-for-memory trade.
-         */
-        alternate: {
-          value: "minimax_h3_fl2va_pruned_fp8_scaled.safetensors",
-          label: "Lighter base",
-          help: "Runs the LoRA on the scaled fp8 checkpoint instead of bf16. Smaller and much easier on VRAM, at some quality cost — the one to use if bf16 will not fit or is not downloaded.",
-        },
-        allowed: H3_FL2VA_LORA_BASES,
-      },
-      {
-        /**
-         * The reference backbone, which Reference to Video and Remix run.
-         *
-         * **Not on the model card.** It lists `fl2va` bases only and says the
-         * LoRA is designed for text-to-video and image-to-video, so this pairing
-         * is ours rather than the author's. What is checked is that it applies
-         * at all: on `minimax_h3_ref2va_bf16` all 104 of the LoRA's modules
-         * attach with no unmatched keys — the same number the card reports for
-         * `fl2va` — and a same-seed pair with and without it differs. So the
-         * mechanism is sound; whether the *look* is worth having on a graph
-         * whose job is holding a likeness is a judgement to make from takes.
-         *
-         * No alternate yet: see H3_REF2VA_LORA_BASES. That makes this switch
-         * the one thing left on the reference graphs that loads the 66 GB bf16
-         * checkpoint — opt-in, because on a 24 GB card it streams from system
-         * RAM every step, which is fine with RAM to spare and very slow
-         * without. Everything else on those
-         * graphs runs on the quantised pair; see minimax-h3-ref.ts.
-         */
-        forModel: ["minimax_h3_ref2va"],
-        value: "minimax_h3_ref2va_bf16.safetensors",
-        allowed: H3_REF2VA_LORA_BASES,
-      },
-    ],
+    bases: H3_LORA_BASES,
     strength: {
       input: "strength_model",
       label: "Strength",
@@ -788,6 +794,25 @@ export function h3ContentLora(): PatchDef {
       fileInput: "lora_name",
       label: "LoRA",
       options: H3_CONTENT_LORAS,
+      // Every other installed H3 LoRA, by filename. Krea's "h3ather" is the
+      // known false positive.
+      live: {
+        match: /h3|minimax|minmax/i,
+        exclude: /krea/i,
+        template: {
+          bases: H3_LORA_BASES,
+          strength: {
+            input: "strength_model",
+            label: "Strength",
+            default: 1,
+            min: 0,
+            max: 1.5,
+            step: 0.05,
+            help: "1 is the LoRA as trained. Stacked on Turbo, start lower — around 0.5–0.8.",
+          },
+          help: "Installed on your ComfyUI and not curated here: no trigger word is added, so put the LoRA's own trigger in the prompt if it has one.",
+        },
+      },
     },
     help: "Applies one more LoRA on top of the diffusion model, and moves the graph onto a checkpoint that LoRA can actually run on.",
   };

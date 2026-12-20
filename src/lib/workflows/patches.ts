@@ -195,6 +195,39 @@ export interface PatchChoices {
    * so put the one most people want at the top.
    */
   options: PatchChoice[];
+  /**
+   * Also offer every installed LoRA whose filename matches, read live from the
+   * loader's own dropdown in ComfyUI. Each becomes an entry with id
+   * `live:<file>` and everything else from `template`. Not curated, so nothing
+   * is known about its trigger or where its strength converges — the user
+   * picked it from their own disk and owns that.
+   */
+  live?: PatchLive;
+}
+
+export interface PatchLive {
+  /** Filenames offered. */
+  match: RegExp;
+  /** Filenames refused even when they match — other families' LoRAs. */
+  exclude?: RegExp;
+  template: Omit<PatchChoice, "id" | "label" | "file">;
+}
+
+export const LIVE_CHOICE_PREFIX = "live:";
+
+/** A live entry for one installed file, or undefined where it is not offered. */
+export function liveChoice(
+  live: PatchLive,
+  file: string,
+): PatchChoice | undefined {
+  if (!live.match.test(file) || live.exclude?.test(file)) return undefined;
+  if (file.split(/[\\/]/).includes("..")) return undefined;
+  return {
+    ...live.template,
+    id: `${LIVE_CHOICE_PREFIX}${file}`,
+    label: file.replace(/\.safetensors$/i, ""),
+    file,
+  };
 }
 
 /**
@@ -346,7 +379,16 @@ export function patchChoice(
 ): PatchChoice | undefined {
   const options = patch.choices?.options;
   if (!options?.length) return undefined;
-  return options.find((option) => option.id === chosen) ?? options[0];
+  const listed = options.find((option) => option.id === chosen);
+  if (listed) return listed;
+  // A live id is resolved from the filename it carries; ComfyUI's own
+  // validation of `lora_name` refuses a file that is not installed.
+  const live = patch.choices?.live;
+  if (live && chosen?.startsWith(LIVE_CHOICE_PREFIX)) {
+    const resolved = liveChoice(live, chosen.slice(LIVE_CHOICE_PREFIX.length));
+    if (resolved) return resolved;
+  }
+  return options[0];
 }
 
 /**

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Disclosure } from "@/components/param-form";
-import { Select, Slider, Toggle } from "@/components/ui/inputs";
+import { CONTROL_BASE, Select, Slider, Toggle } from "@/components/ui/inputs";
 import { patchSuppressed, type ClientPatch } from "@/lib/workflows/patches";
 import type { ClientTurbo } from "@/lib/workflows/turbo";
 import type { ParamValue } from "@/lib/workflows/types";
@@ -230,7 +230,8 @@ export function ModelOptions({
                     {row.choices.label}
                   </label>
                   <div className="mt-2">
-                    <Select
+                    <SearchPicker
+                      key={row.chosen.id}
                       id={`model-${row.key}-choice`}
                       value={row.chosen.id}
                       onChange={row.onChoose}
@@ -343,5 +344,58 @@ export function ModelOptions({
         </div>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * A dropdown you can type into: hundreds of installed LoRAs are too many to
+ * scroll. Native `<datalist>`, so the browser does the filtering. Picks only on
+ * an exact label; anything else snaps back to the current pick on blur.
+ */
+function SearchPicker({
+  id,
+  value,
+  onChange,
+  options,
+  describedBy,
+}: {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: Array<{ value: string; label: string }>;
+  describedBy?: string;
+}) {
+  const current = options.find((option) => option.value === value)?.label ?? "";
+  const [text, setText] = useState(current);
+  const pick = (next: string) => {
+    setText(next);
+    const match = options.find((option) => option.label === next);
+    if (match && match.value !== value) onChange(match.value);
+  };
+  return (
+    <>
+      <input
+        id={id}
+        type="text"
+        list={`${id}-list`}
+        value={text}
+        placeholder="Type to search LoRAs"
+        autoComplete="off"
+        spellCheck={false}
+        aria-describedby={describedBy}
+        onFocus={(event) => event.currentTarget.select()}
+        onChange={(event) => pick(event.target.value)}
+        onBlur={() => {
+          if (!options.some((option) => option.label === text)) setText(current);
+        }}
+        className={`${CONTROL_BASE} h-9 px-3 text-[13px]`}
+      />
+      <datalist id={`${id}-list`}>
+        {options.map((option) => (
+          <option key={option.value} value={option.label} />
+        ))}
+      </datalist>
+      <p className="mt-1 text-[11px] text-fg-subtle">{options.length} available</p>
+    </>
   );
 }

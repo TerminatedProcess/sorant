@@ -1,5 +1,33 @@
 import { enumValuesFor, getNodeSchema } from "@/lib/comfy";
+import { liveChoice, type PatchChoice, type PatchDef } from "@/lib/workflows/patches";
 import type { ParamDef, WorkflowDef } from "@/lib/workflows/types";
+
+/**
+ * Appends each patch's live LoRAs — the installed files its `choices.live`
+ * matches — after the curated ones. Never throws: unreachable ComfyUI leaves
+ * the curated list alone.
+ */
+export async function resolveLivePatches(
+  workflow: WorkflowDef,
+): Promise<PatchDef[] | undefined> {
+  if (!workflow.patches) return workflow.patches;
+  return Promise.all(
+    workflow.patches.map(async (patch) => {
+      const choices = patch.choices;
+      if (!choices?.live) return patch;
+      const schema = await getNodeSchema(patch.node.class_type);
+      const files = enumValuesFor(schema, choices.fileInput) ?? [];
+      const curated = new Set(choices.options.map((option) => option.file));
+      const live = files
+        .filter((file) => !curated.has(file))
+        .map((file) => liveChoice(choices.live!, file))
+        .filter((choice): choice is PatchChoice => choice !== undefined)
+        .sort((a, b) => a.label.localeCompare(b.label));
+      if (live.length === 0) return patch;
+      return { ...patch, choices: { ...choices, options: [...choices.options, ...live] } };
+    }),
+  );
+}
 
 /**
  * Fills in select options from the live ComfyUI schema.
